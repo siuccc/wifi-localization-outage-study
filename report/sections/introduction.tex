@@ -1,0 +1,24 @@
+\section{Introduction}
+Indoor localization uses measurements of the surrounding environment to infer a user's position. In Wi-Fi fingerprinting, a scan records received signal strength from nearby access points (APs). A supervised classifier can learn how these patterns correspond to buildings and floors. UJIIndoorLoc provides a public setting for studying this problem across multiple buildings and devices~\cite{uji2014,uci2014}. Our target is the joint building--floor label; horizontal coordinates are used only to construct validation groups.
+
+The prediction problem changes when APs become unavailable. A classifier trained on normal scans may rely on a small set of signals, and an outage removes those signals simultaneously from many future inputs. High clean accuracy does not reveal whether the decision remains reliable after this change. Furthermore, removing 20 AP columns does not remove 20 observed signals from every scan. The outcome depends on which APs were visible, how much evidence was lost, and how the model used that evidence.
+
+This project uses that distinction to examine concepts from machine learning. Multinomial logistic regression provides an additive decision function whose changes can be computed exactly. A random forest combines nonlinear threshold rules and averages tree probabilities. Comparing them under identical input changes allows us to examine the practical consequences of their inductive biases. Regularization and training-time masking then test whether reducing parameter sensitivity or exposing a model to incomplete fingerprints improves generalization.
+
+Our study addresses three connected questions. First, how do random and frequently detected AP outages affect clean-selected models? Second, which properties of the inputs and decision functions explain the resulting errors? Third, which development conclusions survive an untouched official test split? We organize the investigation as E1--E6, summarized in Table~\ref{tab:experiments}. The principal findings are:
+\begin{itemize}
+\item Severe common-AP outages are more damaging than random outages, but the difference is associated with the number and identity of signals actually lost, rather than AP count alone.
+\item RF has higher average official accuracy in all evaluated scenarios. Its advantage does not imply a uniformly smaller degradation: the severe common-AP drop is larger than LR's when averaged over three RF seeds.
+\item Development diagnostics connect LR failures to additive margin changes and RF failures to simultaneous tree-path changes. Regularization and masking expose trade-offs between fitting, clean generalization, and particular outage conditions.
+\end{itemize}
+The contribution is an empirical analysis of established classifiers with controlled evaluation and reproducible diagnostics. We do not introduce a new localization architecture.
+
+\section{Related Work}
+\paragraph{Wi-Fi fingerprinting and AP availability.}
+Torres-Sospedra et al.~\cite{uji2014} introduced UJIIndoorLoc as a common multi-building, multi-floor benchmark. Its official train/test files support both classification and coordinate prediction~\cite{uci2014}. Our experiment isolates building--floor classification so that discrete decision changes can be examined directly. G\'orak and Luckner~\cite{gorak2018} study missing AP detection and model reconstruction with a random forest. Their work motivates AP availability as a distinct practical issue. We instead hold the fitted classifiers fixed and evaluate controlled outages, allowing their immediate failure behavior to be measured without an adaptation procedure.
+
+\paragraph{Linear models and tree ensembles.}
+The random forest combines randomized decision trees to improve predictive performance~\cite{breiman2001}. Bootstrap sampling and feature subsampling introduce diversity, but all trees still receive the same corrupted scan at inference. Our comparison asks when this diversity is useful and when a common missing-signal pattern changes many trees together. Both classifiers are implemented with scikit-learn~\cite{sklearn2011}; the report specifies the actual preprocessing and probability aggregation rather than treating the algorithms as interchangeable classifiers.
+
+\paragraph{Masking and robustness.}
+Dropout~\cite{dropout2014} established stochastic removal as a regularization mechanism for neural networks. Our augmentation borrows the broad idea of exposing a learner to incomplete information, but masks observed RSSI entries in a fixed training copy and trains LR or RF. It is not neural dropout and does not apply its inference-time rescaling. Whether this particular input corruption helps is an empirical question, especially because independent scan-level masks differ from an AP outage shared across scans. We test the implemented augmentation and explicitly separate its measured effects from that untested explanation.

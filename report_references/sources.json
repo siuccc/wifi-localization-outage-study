@@ -1,0 +1,120 @@
+{
+  "retrieved_on": "2026-11-15",
+  "source_policy": "Publisher or original-author sources for claims; Crossref, official UCI, and JMLR exports for bibliographic metadata. No hand-invented bibliographic entries.",
+  "references": [
+    {
+      "key": "uji2014",
+      "doi": "10.1109/IPIN.2014.7275492",
+      "source": "https://api.crossref.org/works/10.1109/IPIN.2014.7275492/transform/application/x-bibtex",
+      "primary": "https://indoorloc.uji.es/",
+      "claim": "UJIIndoorLoc introduced a public WLAN fingerprint database spanning multiple buildings and floors, collected with more than 20 users and 25 devices.",
+      "caution": "Use actual CSV counts (19,937 training and 1,111 validation); the 21,049 total appearing in historical documentation differs from the released files.",
+      "status": "verified",
+      "retrieved_on": "2026-11-15",
+      "raw_bibtex": " @inproceedings{Torres_Sospedra_2014, title={UJIIndoorLoc: A new multi-building and multi-floor database for WLAN fingerprint-based indoor localization problems}, url={http://dx.doi.org/10.1109/IPIN.2014.7275492}, DOI={10.1109/ipin.2014.7275492}, booktitle={2014 International Conference on Indoor Positioning and Indoor Navigation (IPIN)}, publisher={IEEE}, author={Torres-Sospedra, Joaquin and Montoliu, Raul and Martinez-Uso, Adolfo and Avariento, Joan P. and Arnau, Tomas J. and Benedito-Bordonau, Mauri and Huerta, Joaquin}, year={2014}, month=Oct, pages={261–270} }\n",
+      "normalizations": [
+        "Stable citation key assigned; month omitted; BibTeX typography and acronym capitalization normalized."
+      ],
+      "normalized_bibtex": "@inproceedings{uji2014,\n  author       = {Torres-Sospedra, Joaquin and Montoliu, Raul and Martinez-Uso, Adolfo and Avariento, Joan P. and Arnau, Tomas J. and Benedito-Bordonau, Mauri and Huerta, Joaquin},\n  title        = {{UJIIndoorLoc}: A new multi-building and multi-floor database for {WLAN} fingerprint-based indoor localization problems},\n  booktitle    = {2014 International Conference on Indoor Positioning and Indoor Navigation (IPIN)},\n  year         = {2014},\n  pages        = {261--270},\n  publisher    = {IEEE},\n  doi          = {10.1109/IPIN.2014.7275492},\n  url          = {https://dx.doi.org/10.1109/IPIN.2014.7275492}\n}",
+      "raw_bibtex_sha256": "617e5aa32e6d3e5ab12b7819aa2af131422ae013129ea1d0049e9d1463d58241"
+    },
+    {
+      "key": "uci2014",
+      "doi": "10.24432/C5MS59",
+      "source": "https://archive.ics.uci.edu/dataset/310/ujiindoorloc",
+      "primary": "https://archive.ics.uci.edu/dataset/310/ujiindoorloc",
+      "claim": "The official UCI repository distributes the UJIIndoorLoc training and validation CSV files and assigns the dataset DOI 10.24432/C5MS59.",
+      "caution": "The official BibTeX author field uses commas between authors and omits some letters; author separators and surname spelling are normalized using the UCI APA citation and original-paper metadata, with initials retained.",
+      "status": "verified",
+      "retrieved_on": "2026-11-15",
+      "raw_bibtex": "@misc{ujiindoorloc_310,\n  author       = {Torres-Sospedra, Joaqun, Montoliu, Raul, Martnez-Us, Adolfo, Arnau, Tomar, and Avariento, Joan},\n  title        = {{UJIIndoorLoc}},\n  year         = {2014},\n  howpublished = {UCI Machine Learning Repository},\n  note         = {{DOI}: https://doi.org/10.24432/C5MS59}\n}",
+      "normalizations": [
+        "Stable citation key assigned; month omitted; BibTeX typography and acronym capitalization normalized.",
+        "Repaired malformed comma-separated authors from UCI BibTeX; retained official UCI author order and APA initials; Martinez-Uso spelling cross-checked against original-paper Crossref metadata. Added separate DOI and URL fields from the same UCI page."
+      ],
+      "normalized_bibtex": "@misc{uci2014,\n  author       = {Torres-Sospedra, J. and Montoliu, R. and Martinez-Uso, A. and Arnau, T. and Avariento, J.},\n  title        = {{{UJIIndoorLoc}}},\n  year         = {2014},\n  howpublished = {UCI Machine Learning Repository},\n  doi          = {10.24432/C5MS59},\n  url          = {https://archive.ics.uci.edu/dataset/310/ujiindoorloc}\n}",
+      "raw_bibtex_sha256": "1a25c6a0d31c6db37fdcfe50f39596a9e330a8b9b5fb6f1d140d46c785f9c7e4"
+    },
+    {
+      "key": "breiman2001",
+      "doi": "10.1023/A:1010933404324",
+      "source": "https://api.crossref.org/works/10.1023/A:1010933404324/transform/application/x-bibtex",
+      "primary": "https://link.springer.com/article/10.1023/A:1010933404324",
+      "claim": "Random forests aggregate randomized decision-tree predictors, with random feature selection contributing diversity among trees.",
+      "caution": "Do not infer guaranteed robustness to AP outages from the general random-forest method.",
+      "status": "verified",
+      "retrieved_on": "2026-11-15",
+      "raw_bibtex": " @article{Breiman_2001, title={Random Forests}, volume={45}, ISSN={1573-0565}, url={http://dx.doi.org/10.1023/A:1010933404324}, DOI={10.1023/a:1010933404324}, number={1}, journal={Machine Learning}, publisher={Springer Science and Business Media LLC}, author={Breiman, Leo}, year={2001}, month=Oct, pages={5–32} }\n",
+      "normalizations": [
+        "Stable citation key assigned; month omitted; BibTeX typography and acronym capitalization normalized."
+      ],
+      "normalized_bibtex": "@article{breiman2001,\n  author       = {Breiman, Leo},\n  title        = {Random Forests},\n  journal      = {Machine Learning},\n  year         = {2001},\n  volume       = {45},\n  number       = {1},\n  pages        = {5--32},\n  publisher    = {Springer Science and Business Media LLC},\n  doi          = {10.1023/A:1010933404324},\n  url          = {https://dx.doi.org/10.1023/A:1010933404324},\n  issn         = {1573-0565}\n}",
+      "raw_bibtex_sha256": "84888f3579b159e89768e0d00f96093e6d0b09e18314211d25764ee0c24c97de"
+    },
+    {
+      "key": "sklearn2011",
+      "doi": null,
+      "source": "https://jmlr.org/papers/v12/pedregosa11a.bib",
+      "primary": "https://jmlr.org/papers/v12/pedregosa11a.html",
+      "claim": "Scikit-learn provides a common Python interface for supervised and unsupervised machine-learning algorithms.",
+      "caution": "Cite this for the software library; report the actually installed version separately from the 2011 publication date.",
+      "status": "verified",
+      "retrieved_on": "2026-11-15",
+      "raw_bibtex": "@article{JMLR:v12:pedregosa11a,\n  author  = {Fabian Pedregosa and Ga{{\\\"e}}l Varoquaux and Alexandre Gramfort and Vincent Michel and Bertrand Thirion and Olivier Grisel and Mathieu Blondel and Peter Prettenhofer and Ron Weiss and Vincent Dubourg and Jake Vanderplas and Alexandre Passos and David Cournapeau and Matthieu Brucher and Matthieu Perrot and {{\\'E}}douard Duchesnay},\n  title   = {Scikit-learn: Machine Learning in Python},\n  journal = {Journal of Machine Learning Research},\n  year    = {2011},\n  volume  = {12},\n  number  = {85},\n  pages   = {2825--2830},\n  url     = {http://jmlr.org/papers/v12/pedregosa11a.html}\n}",
+      "normalizations": [
+        "Stable citation key assigned; month omitted; BibTeX typography and acronym capitalization normalized."
+      ],
+      "normalized_bibtex": "@article{sklearn2011,\n  author       = {Fabian Pedregosa and Ga{{\\\"e}}l Varoquaux and Alexandre Gramfort and Vincent Michel and Bertrand Thirion and Olivier Grisel and Mathieu Blondel and Peter Prettenhofer and Ron Weiss and Vincent Dubourg and Jake Vanderplas and Alexandre Passos and David Cournapeau and Matthieu Brucher and Matthieu Perrot and {{\\'E}}douard Duchesnay},\n  title        = {{Scikit-learn}: Machine Learning in {Python}},\n  journal      = {Journal of Machine Learning Research},\n  year         = {2011},\n  volume       = {12},\n  number       = {85},\n  pages        = {2825--2830},\n  url          = {https://jmlr.org/papers/v12/pedregosa11a.html}\n}",
+      "raw_bibtex_sha256": "96fc66e8f72f9f5302ebaca515c94db942c49596d313ff2d43839b129cc95f93"
+    },
+    {
+      "key": "dropout2014",
+      "doi": null,
+      "source": "https://jmlr.org/papers/v15/srivastava14a.bib",
+      "primary": "https://jmlr.org/papers/v15/srivastava14a.html",
+      "claim": "Neural-network dropout randomly removes units and their connections during training to reduce overfitting.",
+      "caution": "Our independently masked RSSI inputs and Random Forest augmentation are only conceptually related to random omission; they are not neural dropout, a proved equivalent regularizer, or a claimed novel method.",
+      "status": "verified",
+      "retrieved_on": "2026-11-15",
+      "raw_bibtex": "@article{JMLR:v15:srivastava14a,\n  author  = {Nitish Srivastava and Geoffrey Hinton and Alex Krizhevsky and Ilya Sutskever and Ruslan Salakhutdinov},\n  title   = {Dropout: A Simple Way to Prevent Neural Networks from Overfitting},\n  journal = {Journal of Machine Learning Research},\n  year    = {2014},\n  volume  = {15},\n  number  = {56},\n  pages   = {1929--1958},\n  url     = {http://jmlr.org/papers/v15/srivastava14a.html}\n}",
+      "normalizations": [
+        "Stable citation key assigned; month omitted; BibTeX typography and acronym capitalization normalized."
+      ],
+      "normalized_bibtex": "@article{dropout2014,\n  author       = {Nitish Srivastava and Geoffrey Hinton and Alex Krizhevsky and Ilya Sutskever and Ruslan Salakhutdinov},\n  title        = {Dropout: A Simple Way to Prevent Neural Networks from Overfitting},\n  journal      = {Journal of Machine Learning Research},\n  year         = {2014},\n  volume       = {15},\n  number       = {56},\n  pages        = {1929--1958},\n  url          = {https://jmlr.org/papers/v15/srivastava14a.html}\n}",
+      "raw_bibtex_sha256": "62300bf21fe9ad2f8897f93f7669c48d64b9deaa89c27a3c4cb94538784038a2"
+    },
+    {
+      "key": "gorak2018",
+      "doi": "10.3390/s18113595",
+      "source": "https://api.crossref.org/works/10.3390/s18113595/transform/application/x-bibtex",
+      "primary": "https://www.mdpi.com/1424-8220/18/11/3595",
+      "claim": "Gorak and Luckner detect missing access points and update a Random Forest localization model by changing the set of AP features used for training.",
+      "caution": "Their adaptive detection and model rebuilding differ from our simulated independent cell masking; do not imply reproduction or direct performance comparability.",
+      "status": "verified",
+      "retrieved_on": "2026-11-15",
+      "raw_bibtex": " @article{G_rak_2018, title={Automatic Detection of Missing Access Points in Indoor Positioning System †}, volume={18}, ISSN={1424-8220}, url={http://dx.doi.org/10.3390/s18113595}, DOI={10.3390/s18113595}, number={11}, journal={Sensors}, publisher={MDPI AG}, author={Górak, Rafał and Luckner, Marcin}, year={2018}, month=Oct, pages={3595} }\n",
+      "normalizations": [
+        "Stable citation key assigned; month omitted; BibTeX typography and acronym capitalization normalized.",
+        "Removed the title footnote dagger, which is not part of the paper title; converted Polish diacritics to TeX commands."
+      ],
+      "normalized_bibtex": "@article{gorak2018,\n  author       = {G{\\'o}rak, Rafa{\\l} and Luckner, Marcin},\n  title        = {Automatic Detection of Missing Access Points in Indoor Positioning System},\n  journal      = {Sensors},\n  year         = {2018},\n  volume       = {18},\n  number       = {11},\n  pages        = {3595},\n  publisher    = {MDPI AG},\n  doi          = {10.3390/s18113595},\n  url          = {https://dx.doi.org/10.3390/s18113595},\n  issn         = {1424-8220}\n}",
+      "raw_bibtex_sha256": "330b502bc312142e66fb5783f6c4a39f295bea66b010a3bfe40e74a69ec9ab48"
+    },
+    {
+      "key": "li2024",
+      "doi": "10.3390/s24123827",
+      "source": "https://api.crossref.org/works/10.3390/s24123827/transform/application/x-bibtex",
+      "primary": "https://www.mdpi.com/1424-8220/24/12/3827",
+      "claim": "A case study of UJIIndoorLoc examines detected AP properties, labels, and record composition and identifies dataset limitations relevant to evaluation.",
+      "caution": "This source confirms 21,048 released records (19,937 training plus 1,111 validation), 520 AP columns, and the importance of representing missing RSSI values appropriately.",
+      "status": "verified",
+      "retrieved_on": "2026-11-15",
+      "raw_bibtex": " @article{Li_2024, title={On the Use and Construction of Wi-Fi Fingerprint Databases for Large-Scale Multi-Building and Multi-Floor Indoor Localization: A Case Study of the UJIIndoorLoc Database}, volume={24}, ISSN={1424-8220}, url={http://dx.doi.org/10.3390/s24123827}, DOI={10.3390/s24123827}, number={12}, journal={Sensors}, publisher={MDPI AG}, author={Li, Sihao and Tang, Zhe and Kim, Kyeong Soo and Smith, Jeremy S.}, year={2024}, month=June, pages={3827} }\n",
+      "normalizations": [
+        "Stable citation key assigned; month omitted; BibTeX typography and acronym capitalization normalized."
+      ],
+      "normalized_bibtex": "@article{li2024,\n  author       = {Li, Sihao and Tang, Zhe and Kim, Kyeong Soo and Smith, Jeremy S.},\n  title        = {On the Use and Construction of {Wi-Fi} Fingerprint Databases for Large-Scale Multi-Building and Multi-Floor Indoor Localization: A Case Study of the {UJIIndoorLoc} Database},\n  journal      = {Sensors},\n  year         = {2024},\n  volume       = {24},\n  number       = {12},\n  pages        = {3827},\n  publisher    = {MDPI AG},\n  doi          = {10.3390/s24123827},\n  url          = {https://dx.doi.org/10.3390/s24123827},\n  issn         = {1424-8220}\n}",
+      "raw_bibtex_sha256": "8f63d80984a29ff3e434f526588300a3e6dfb6f7072da39c47200a7679363e01"
+    }
+  ]
+}

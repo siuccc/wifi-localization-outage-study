@@ -1,0 +1,39 @@
+% Based on the official CVPR2027-v1 author kit. Course report, not a CVPR submission.
+\documentclass[10pt,twocolumn,letterpaper]{article}
+% All figures are PDFs, so EPS conversion and shell escape are unnecessary.
+\def\DoNotLoadEpstopdf{}
+\usepackage[pagenumbers]{cvpr}
+\input{preamble}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{array}
+% Expose small overfull boxes without changing the official page geometry.
+\hfuzz=0pt
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\usepackage[breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+\def\confName{CVPR}
+\def\confYear{2027}
+\newcommand{\keywords}[1]{\par\smallskip\noindent\textbf{Keywords:} #1}
+\newcommand{\acc}{\operatorname{Acc}}
+\newcommand{\ind}{\mathbf{1}}
+\DeclareMathOperator*{\argmax}{arg\,max}
+\DeclareMathOperator*{\argmin}{arg\,min}
+\input{metadata}
+\title{When Wi-Fi Access Points Disappear:\\Understanding Linear and Ensemble Models for Indoor Floor Localization}
+\author{\ReportAuthors\\DS4023 Machine Learning\\Final Project Report}
+\begin{document}
+\maketitle
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/methods}
+\input{sections/results}
+\input{sections/discussion}
+{\small
+\bibliographystyle{ieeenat_fullname}
+\bibliography{references}
+}
+\clearpage
+\appendix
+\input{sections/reproducibility}
+\end{document}
+

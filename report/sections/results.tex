@@ -1,0 +1,203 @@
+\section{Experimental Results and Analysis}
+\subsection{E1--E2: Baselines and outage sensitivity}
+E1 evaluates 40 baseline fits: eight parameter candidates over five folds. Clean validation accuracy selects LR $C=0.1$ and RF minimum leaf size 1. Ties are resolved by macro-F1 and then the more constrained candidate. Selected clean accuracies are 97.45\% and 97.52\%, respectively; fold standard deviations are 0.74 and 0.80 pp. These close averages do not establish statistical equivalence. LR has slightly higher fold-mean macro-F1 (97.31\% versus 97.18\%), showing that aggregate accuracy and balanced class performance can favor different models.
+
+Table~\ref{tab:main} reports every scenario in both evaluation stages. In development, random-20 outages reduce LR and RF accuracy by 1.28 and 0.32 pp, whereas common-20 outages reduce them by 8.75 and 6.60 pp. RF retains higher accuracy under the larger outages, although LR does better under common-5. Thus, model ordering already depends on the intervention.
+
+\begin{table*}[t]
+\centering\small
+\caption{Joint building--floor accuracy (\%). Development uses location-grouped five-fold validation; official evaluation uses 1,111 held-out scans. RF development uses seed 42; official values average metrics over three forest seeds. Random scenarios average 20 shared AP sets. Drops are relative to each model's own official clean accuracy.}
+\label{tab:main}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+& \multicolumn{2}{c}{Development accuracy} & \multicolumn{2}{c}{Official accuracy} & \multicolumn{2}{c}{Official drop (pp)}\\
+Condition & LR & RF & LR & RF & LR & RF\\
+\midrule
+Clean & 97.45 & 97.52 & 89.47 & 90.97 & 0.00 & 0.00\\
+Random 5 & 97.20 & 97.46 & 89.30 & 90.80 & 0.17 & 0.17\\
+Random 10 & 96.78 & 97.37 & 89.03 & 90.64 & 0.44 & 0.33\\
+Random 20 & 96.18 & 97.21 & 88.18 & 90.16 & 1.29 & 0.81\\
+Common 5 & 97.16 & 96.85 & 89.47 & 90.37 & 0.00 & 0.60\\
+Common 10 & 95.06 & 95.44 & 86.32 & 88.60 & 3.15 & 2.37\\
+Common 20 & 88.70 & 90.92 & 83.44 & 84.52 & 6.03 & 6.45\\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{E3: Which scans and signals are responsible?}
+\paragraph{Coverage and conditional damage.}
+In development, random-20 and common-20 affect 55.26\% and 57.20\% of scans. Their similar coverage hides a large difference in the mean number of deleted visible signals per affected scan: 1.50 versus 6.92. The affected-subset accuracy drop rises from 2.31 to 15.30 pp for LR and from 0.57 to 11.54 pp for RF. Equation~\ref{eq:decomposition} reconstructs the aggregate drops. The observation supports signal-loss severity as an explanation for much of the difference, while leaving AP identity and class composition to be examined.
+
+\paragraph{Count-matched deletion control.}
+To test whether frequently detected APs are necessarily more important, we use development scans affected by common-5. For each scan, we delete the same number of other visible APs, excluding the common-5 set, and repeat the random choice 20 times. Of 8,276 affected scans, one lacks enough alternative signals and is excluded. Both conditions therefore use the same 8,275 scans and the same deletion counts.
+
+Table~\ref{tab:matched} shows that LR is more damaged by alternative deletions (94.56\%) than by common-5 deletion (97.31\%). RF's mean accuracies are nearly equal. Detection frequency therefore cannot be read directly as predictive importance. The control isolates deletion count within scans, but changes feature identity and the structure of the mask. It is a diagnostic with scan-specific masks, not a globally shared infrastructure outage, and its result does not establish what would happen for count-matched common-20 outages.
+
+\begin{table}[t]
+\centering\small
+\caption{Development count-matched diagnostic on 8,275 eligible scans affected by common-5. Alternative AP deletion is repeated 20 times. Values are accuracy (\%) on the same subset.}
+\label{tab:matched}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Condition & LR & RF\\
+\midrule
+Clean subset & 98.01 & 98.77\\
+Common-5 deletion & 97.31 & 97.14\\
+Same count, other visible APs & 94.56 & 97.13\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{An exact LR decision change.}
+For true class $a$ and rival $b$, define the score margin
+\begin{equation}
+m_{ab}(x)=(w_a-w_b)^\top z+(b_a-b_b).
+\label{eq:margin}
+\end{equation}
+Using the unchanged scaler in Eq.~\ref{eq:scale}, an outage changes this margin by
+\begin{equation}
+m_{ab}(T_S(x))-m_{ab}(x)
+=\sum_{j\in S}(w_{aj}-w_{bj})\frac{-110-x_j}{s_j}.
+\label{eq:contributions}
+\end{equation}
+Already missing signals contribute zero. This is an exact decomposition of a fixed model's score change, not a statistical feature-importance estimate.
+
+Figure~\ref{fig:q2-margin} uses development fold 1, source row 736 (zero-based CSV data index), with true class $2\_3$ and post-outage rival $2\_4$. Common-5 removes four visible signals. The initial margin is $+0.05616$; contributions from WAP087, WAP496, WAP502, and WAP517 are $+0.83205$, $-0.38000$, $-0.26898$, and $-0.30568$. They sum to $-0.12262$, giving the final margin $-0.06645$. Three negative terms outweigh one positive term and reverse the class ordering. The positive WAP087 term means that deleting this signal favors the true class relative to this rival for this scan. It does not make the AP globally harmful. Contribution sums were checked for all 2,430 recorded clean-correct to incorrect LR transitions across the development common-AP scenarios.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig06_margin_case.pdf}
+\caption{Exact LR margin decomposition for one development common-5 failure. Signed AP contributions sum to the clean-to-outage score change, reversing the ordering of the true and rival classes.}
+\label{fig:q2-margin}
+\end{figure}
+
+\paragraph{Why an ensemble can still fail.}
+In a separate RF example (fold 1, row 97, common-20), the scan loses 11 visible signals. Of 200 trees, 189 reach different leaves and 151 assign less probability to the true class $2\_3$. The forest's true-class probability falls from 0.98 to 0.23, and its prediction becomes $2\_0$. This directly demonstrates a shared perturbation affecting many trees. The overall RF advantage is consistent with nonlinear threshold combinations and diverse use of remaining signals, but this experiment does not separately identify the contributions of nonlinearity, bootstrap sampling, and feature subsampling.
+
+\subsection{E4: Regularization, fitting, and sensitivity}
+Figure~\ref{fig:regularization} and Table~\ref{tab:regularization} connect model capacity to generalization. Increasing $C$ from 0.1 to 100 raises the LR coefficient norm from 8.49 to 42.71. Training accuracy improves by only 0.15 pp, while clean validation accuracy falls by 0.66 pp and validation cross-entropy rises from 0.0881 to 0.2896. The divergence between training fit and validation behavior is consistent with overfitting. The larger loss also indicates worse probability predictions; accuracy alone does not capture their confidence.
+
+For a fixed perturbation $\delta z$, the margin change satisfies
+\begin{equation}
+|\delta m_{ab}|\leq \lVert w_a-w_b\rVert_2\,\lVert\delta z\rVert_2.
+\label{eq:bound}
+\end{equation}
+L2 shrinkage can reduce this upper bound. It also changes the initial margins, so a smaller coefficient norm does not guarantee a better classification after every outage. Indeed, $C=0.01$ has the highest development accuracy under both 20-AP outage types, but slightly lower clean accuracy and higher clean log loss than $C=0.1$. We retain $C=0.1$ under the predefined clean-accuracy rule. The 0.02 pp clean difference is small and should not be described as a decisive statistical advantage.
+
+For RF, increasing minimum leaf size from 1 to 5 to 10 reduces clean validation accuracy from 97.52\% to 96.88\% to 95.97\%, with lower training accuracy as well. Larger leaves constrain local distinctions between fingerprints; this dataset favors the finer partitions among the tested choices. This result does not establish that unrestricted complexity is optimal outside this search range.
+
+\begin{table}[t]
+\centering\small
+\caption{LR development regularization sweep. Train/validation accuracy is in percent; log loss is clean validation cross-entropy. Norms are fold averages.}
+\label{tab:regularization}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+$C$ & Train acc. & Val. acc. & Log loss & $\lVert W\rVert_F$\\
+\midrule
+0.01 & 99.42 & 97.43 & 0.1243 & 4.97\\
+0.1 & 99.66 & 97.45 & 0.0881 & 8.49\\
+1 & 99.77 & 97.13 & 0.1060 & 14.19\\
+10 & 99.80 & 96.87 & 0.1855 & 25.28\\
+100 & 99.81 & 96.79 & 0.2896 & 42.71\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig04_regularization.pdf}
+\caption{Development LR behavior as $C$ increases and L2 regularization weakens. Bands show one standard deviation across five location folds, not a confidence interval. Outage curves use $k=20$. Clean and outage accuracy need not select the same $C$. Coefficient growth accompanies little training-accuracy improvement and weaker validation behavior.}
+\label{fig:regularization}
+\end{figure*}
+
+\subsection{E5: Masking benefits depend on the objective}
+Figure~\ref{fig:augmentation} shows augmentation changes against clean training with the same model hyperparameters. All tested positive $p$ values stay within the 1 pp clean-loss budget, yet none improves the equally weighted six-scenario objective. Both models therefore select $p=0$. The reason is not ineligibility; it is the measured average trade-off.
+
+RF at $p=0.3$ improves common-20 accuracy by 0.716 pp but costs 0.460 pp on clean data and 0.379 pp under random-20. Its six-scenario average falls by 0.179 pp. The common-20 benefit varies across folds: approximately $+0.23,+0.83,+1.44,-0.18,+1.25$ pp after averaging mask seeds. Among scans losing at least six signals, this configuration gains 2.63 pp, whereas unchanged scans lose 0.35 pp. The benefit is concentrated in heavily damaged inputs and is not universal.
+
+At $p=0.3$, the realized augmentation changes 49.09\% of training scans and removes 14.96\% of all visible entries; a changed scan loses 5.49 signals on average. Masking supplies incomplete training patterns, but also removes evidence useful for normal discrimination. An additional plausible explanation is a mismatch between independent training masks and an evaluation outage that removes the same AP identities everywhere. We have not compared against training with global AP masks, so mismatch remains a hypothesis, not a demonstrated cause. Table~\ref{tab:augmentation} quantifies the selection decision.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig05_augmentation.pdf}
+\caption{Development accuracy changes (pp) from training-time masking relative to $p=0$, with classifier parameters held fixed. Positive changes favor masking. RF gains under common-20 coexist with losses in other scenarios; both models retain $p=0$ under the predefined objective.}
+\label{fig:augmentation}
+\end{figure*}
+
+\begin{table}[t]
+\centering\small
+\caption{Development augmentation trade-offs (pp). Clean cost is a decrease; gains are signed accuracy changes. Fault gain equally weights the six nonclean scenarios.}
+\label{tab:augmentation}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Model & $p$ & Clean cost & Fault gain & Common-20\\
+\midrule
+LR & .1 & .162 & -.081 & +.084\\
+LR & .2 & .471 & -.308 & -.075\\
+LR & .3 & .784 & -.583 & -.207\\
+RF & .1 & .231 & -.099 & +.373\\
+RF & .2 & .299 & -.111 & +.542\\
+RF & .3 & .460 & -.179 & +.716\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{E6: Which conclusions survive official testing?}
+We refit the frozen LR and RF configurations on all 19,937 training scans. Both use $p=0$; alternative regularization and masking settings are not evaluated on the official test. Figure~\ref{fig:q1-official} shows the resulting curves.
+
+\paragraph{Clean generalization is harder than development suggests.}
+Official clean accuracy is 89.47\% for LR and 90.97\% for RF, respectively 7.98 and 6.55 pp below development. Clean macro-F1 is 87.91\% and 89.25\%. The official split therefore changes the practical assessment of both models even before adding faults.
+
+Descriptive checks reveal several simultaneous differences. Training timestamps span May--June 2013, while official test timestamps span September--October. Test data include 714 scans from phone IDs absent in training; median visible AP count falls from 17 to 15. Building 2 accounts for 47.61\% of training scans but 24.12\% of test scans. Reweighting development class recalls to the official class distribution still gives 97.21\% for LR and 97.44\% for RF, suggesting that class proportions alone explain little of the gap. Time, device, and location changes remain confounded. We cannot assign the observed reduction to any one factor.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig01_official_outage.pdf}
+\caption{Official joint accuracy under shared AP outages. Random-outage points average 20 sets; bars show one standard deviation across sets, after RF seed averaging. Common-AP sets are fixed by training detection frequency. RF has higher aggregate accuracy, but this does not guarantee a smaller drop from its own clean score.}
+\label{fig:q1-official}
+\end{figure*}
+
+\paragraph{Random-outage behavior transfers.}
+Under random-20, RF reaches 90.16\% versus LR's 88.18\%, with smaller drops (0.81 versus 1.29 pp) and smaller across-set standard deviations (0.54 versus 1.10 pp). RF's seed-averaged accuracy is higher on each of the 20 sets at every tested random-outage size. This supports a consistent empirical advantage for RF within these sampled conditions.
+
+\paragraph{Severe common-AP degradation changes ordering.}
+Common-20 reduces LR to 83.44\% and RF to 84.52\%, but LR's drop is 6.03 pp and RF's mean drop is 6.45 pp. Figure~\ref{fig:q3-reversal} contrasts this with development, where RF loses less. RF starts 1.50 pp ahead and finishes 1.08 pp ahead; retaining a lead and losing less are different statements.
+
+The subset calculation explains the aggregate ranking. Of 1,111 scans, 720 are unchanged by common-20. RF scores 90.46\% on this group, compared with LR's 88.33\%. On the 391 affected scans, the outage accuracies are instead 73.57\% and 74.42\%. RF's advantage on the larger unchanged group preserves its overall lead. Its common-20 drops across seeds 42, 43, and 44 are 5.94, 6.75, and 6.66 pp. The reversal concerns the mean: one seed loses slightly less than LR, so it is not an invariant property of every forest realization.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig02_drop_reversal.pdf}
+\caption{Accuracy loss from each model's clean score. RF loses less under random-20 in both stages. Under common-20, its official mean drop is larger than LR's, despite higher overall accuracy.}
+\label{fig:q3-reversal}
+\end{figure}
+
+\paragraph{Conditional and class-level risks persist.}
+Table~\ref{tab:affected} shows that common-20 affects fewer official scans than random-20 (35.19\% versus 47.02\%), but removes more visible signals per affected scan (5.08 versus 1.35). In this condition, its affected-subset drops reach 17.14 pp for LR and 18.33 pp for RF. Severe damage need not imply broad exposure.
+
+Figure~\ref{fig:damage} localizes the losses. Building 2 floors 1 and 2 contribute 92.5\% of LR's and 79.5\% of RF's net additional common-20 errors. For class $2\_2$ (54 test scans), recall falls from 88.89\% to 27.78\% for LR and from 86.42\% to 37.65\% for RF. For class $2\_1$ (111 scans), both end at 71.17\%. Building-only accuracy remains approximately 99\%; the extra errors mainly confuse floors within the same building. Common-20 macro-F1 falls to 77.73\% and 78.27\%, making the uneven class damage visible beyond aggregate accuracy.
+
+Finally, common-5 leaves LR's official accuracy unchanged, but two correct predictions become incorrect and two incorrect predictions recover. Equation~\ref{eq:flips} explains why a zero net drop does not prove that the intervention is irrelevant.
+
+\begin{table}[t]
+\centering\small
+\caption{Official affected-scan analysis for 20-AP outages. Lost signals are averaged over affected scans only. Random results pool affected counts across the 20 sets.}
+\label{tab:affected}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Quantity & Random-20 & Common-20\\
+\midrule
+Affected scans (\%) & 47.02 & 35.19\\
+Visible signals lost / affected scan & 1.35 & 5.08\\
+LR affected-subset drop (pp) & 2.74 & 17.14\\
+RF affected-subset drop (pp) & 1.72 & 18.33\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig03_concentrated_damage.pdf}
+\caption{Official common-20 damage by realized signal loss and building--floor class. Conditional losses and class recall changes expose concentrated failures hidden by aggregate accuracy. Supports are scan counts, not independent outage repetitions.}
+\label{fig:damage}
+\end{figure*}

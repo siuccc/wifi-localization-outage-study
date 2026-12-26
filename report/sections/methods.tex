@@ -1,0 +1,93 @@
+\section{Data and Methodology}
+\subsection{Task and data representation}
+The official UJIIndoorLoc files contain 19,937 training scans and 1,111 validation/test scans, with 520 WAP columns~\cite{uci2014}. We call the latter the \emph{official test set} throughout, reserving it for E6. The target $y=(b,f)$ is one of 13 observed building--floor combinations across three buildings. A label such as $2\_1$ denotes building 2, floor 1. Only WAP columns enter the classifiers; user, device, timestamp, position, and other metadata are excluded from prediction.
+
+The raw value $100$ denotes an undetected AP, not a strong RSSI measurement. We replace it with $-110$ dBm, below the observed signal range. Let $x\in\mathbb{R}^{520}$ denote this encoded fingerprint. For LR, each coordinate is standardized using the fitting partition,
+\begin{equation}
+z_j=\frac{x_j-\mu_j}{s_j},
+\label{eq:scale}
+\end{equation}
+where $s_j=1$ for a zero-variance feature, following StandardScaler. RF receives the encoded, unscaled values. The encoding represents absence numerically and allows both algorithms to use absence as evidence; its numerical choice is a modeling assumption, not an estimate of an unmeasured physical signal.
+
+\subsection{Location-grouped development validation}
+Repeated measurements at the same location can make a scan-level random split optimistic. We define a group by the exact tuple (building, floor, longitude, latitude), obtaining 933 groups. StratifiedGroupKFold with five folds, shuffling, and seed 42 keeps each group entirely within one validation fold and approximately balances labels. Each training scan is evaluated once as a validation example. Every fold has zero shared position groups between fitting and validation partitions.
+
+Preprocessing statistics and AP frequency rankings are computed only from the fitting partition. This avoids using validation information to scale features or define the frequent-AP intervention. Hyperparameters are chosen from development results, so those scores are selection evidence rather than an unbiased final estimate. The official test file is evaluated only after the choices have been frozen.
+
+\subsection{Classifiers and inductive biases}
+\paragraph{Multinomial logistic regression.}
+For class $c$, LR computes a score $a_c(z)=w_c^\top z+b_c$ and the softmax probability
+\begin{equation}
+P(y=c\mid z)=\frac{\exp(a_c(z))}{\sum_{r=1}^{13}\exp(a_r(z))}.
+\label{eq:softmax}
+\end{equation}
+The predicted class maximizes this score. The implemented L2 objective, equivalently written using a sum of losses, is
+\begin{equation}
+\min_{W,b}\ \sum_{i=1}^{n}-\log P(y_i\mid z_i)
++\frac{1}{2C}\lVert W\rVert_F^2.
+\label{eq:objective}
+\end{equation}
+The intercept is not penalized. If the loss is expressed as a mean, the penalty coefficient is $1/(2Cn)$. We use L-BFGS with at most 1,000 iterations and search $C\in\{0.01,0.1,1,10,100\}$. Larger $C$ weakens regularization. LR combines evidence from many APs, but an AP's contribution to a pairwise class margin is additive and does not depend on other feature values.
+
+\paragraph{Random forest.}
+RF uses 200 bootstrap-trained trees with Gini splitting and a square-root feature subset at each split. Tree depth is unrestricted; minimum leaf size is selected from $\{1,5,10\}$. The scikit-learn implementation averages the leaf class probabilities,
+\begin{equation}
+\widehat P(y=c\mid x)=\frac{1}{200}\sum_{t=1}^{200}P_t(y=c\mid x),
+\label{eq:forest}
+\end{equation}
+and predicts the largest average. A path can express conditional combinations of AP thresholds, unlike LR's additive class scores. However, an AP's disappearance can send many trees to different leaves. Development uses forest seed 42; E6 reports metric averages over separately fitted forests with seeds 42, 43, and 44. These are three repetitions, not a combined 600-tree predictor.
+
+\subsection{Controlled AP outages}
+Let $S$ be a set of unavailable APs. We transform every evaluation scan with the same set,
+\begin{equation}
+T_S(x)_j=\begin{cases}-110,& j\in S,\\x_j,& j\notin S.\end{cases}
+\label{eq:outage}
+\end{equation}
+We consider $k=|S|\in\{5,10,20\}$. A \emph{random outage} samples $k$ APs without replacement from APs observed at least once in the fitting data; 20 independently generated sets are evaluated per size. A \emph{common-AP outage} uses the $k$ APs with the highest fitting-data detection frequency, resolving frequency ties by AP name. This ranking is label-free and is not feature importance. The full training candidate pool contains 465 APs, although all 520 columns remain model inputs. There are 64 conditions per fitting partition: clean, 60 random sets, and three common sets. Both classifiers use the same scans and masks. E6 uses a new random-outage seed, 20261114.
+
+For scan $i$, let $d_i(S)$ count selected APs visible before the outage. A scan is affected only if $d_i(S)>0$. We retain this count because nominal $k$ alone does not specify the amount of information removed.
+
+\subsection{Metrics and paired diagnostics}
+Joint accuracy requires both building and floor to be correct. Macro-F1 averages class F1 over all 13 labels, giving minority classes equal weight. We also report class recall, confusion patterns, and the accuracy drop in percentage points (pp),
+\begin{equation}
+\Delta(S)=100[\acc(X)-\acc(T_S(X))].
+\label{eq:drop}
+\end{equation}
+Let $N_{\mathrm{new}}$ count clean-correct scans that become incorrect and $N_{\mathrm{rec}}$ count clean-incorrect scans that become correct. Then
+\begin{equation}
+\Delta(S)=100\frac{N_{\mathrm{new}}-N_{\mathrm{rec}}}{N}.
+\label{eq:flips}
+\end{equation}
+An outage can cause both types of change, so zero net loss need not mean no changed decisions.
+
+For a fixed fitted model, unaffected scans have identical inputs and predictions. If $A(S)$ is the affected fraction and $\Delta_A(S)$ is the clean-to-outage accuracy drop on the same affected subset, then
+\begin{equation}
+\Delta(S)=A(S)\Delta_A(S).
+\label{eq:decomposition}
+\end{equation}
+This separates coverage from damage among exposed scans. For random sets, affected-subset results are pooled with their affected counts; they are not an unweighted average of subset accuracies.
+
+Development aggregation first averages training-mask seeds within a fold and condition, then averages random-outage repeats. Accuracies across folds are weighted by validation sample counts; macro-F1 is averaged equally over folds. Error bars on official random-outage curves are standard deviations across the 20 AP sets after averaging RF seed metrics. They describe sensitivity to outage identity, not confidence intervals from independent test populations.
+
+\subsection{Training-time masking and selection}
+For E5, each training scan is selected with probability $q=0.5$. In a selected scan, each visible AP is independently changed to the missing value with probability $p\in\{0.1,0.2,0.3\}$. We use three mask seeds per strength, keep $p=0$ as the clean-trained control, preserve the number of training rows, and fit on one masked copy. Already missing entries remain missing. Model hyperparameters are fixed to their E1 selections, and LR retains the scaler fitted on the original clean fitting partition.
+
+For each model, we choose $p$ to maximize mean development accuracy over the six outage scenarios (two types times three sizes), weighting scenarios equally, subject to a clean-accuracy loss no larger than 1 pp. This makes the deployment preference explicit: a gain in the worst condition alone is insufficient. A different scenario weighting could justify a different choice, but we do not change the rule after inspecting the official test.
+
+\begin{table*}[t]
+\centering\small
+\caption{Experimental sequence and the machine-learning question answered. E1--E5 use only the official training file; E6 evaluates frozen choices on the official test file.}
+\label{tab:experiments}
+\begin{tabular}{@{}lp{0.47\textwidth}p{0.36\textwidth}@{}}
+\toprule
+ID & Procedure & Knowledge demonstrated \\
+\midrule
+E1 & Five grouped folds; five LR $C$ values and three RF leaf sizes & Validation design, preprocessing leakage, model capacity \\
+E2 & Shared random/common AP sets at $k=5,10,20$ & Distribution shift, paired comparisons, robustness metrics \\
+E3 & Affected-scan analysis, class errors, matched deletion, LR/RF cases & Conditional evaluation, feature dependence, decision mechanisms \\
+E4 & LR training/validation loss, accuracy, and coefficient norm versus $C$ & L2 regularization, generalization, fitting--sensitivity trade-off \\
+E5 & Three masking strengths and seeds under a fixed clean-loss budget & Data augmentation, objective-dependent model selection \\
+E6 & Refit frozen configurations on all training scans; evaluate official test & Held-out generalization, transfer of conclusions, limits of inference \\
+\bottomrule
+\end{tabular}
+\end{table*}

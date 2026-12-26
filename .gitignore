@@ -1,0 +1,30 @@
+# Dataset is downloaded from UCI; keep only its instructions.
+/data/*
+!/data/README.md
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+.venv/
+venv/
+.env
+.env.*
+*.pem
+*.key
+# New experiment outputs should not replace the archived reference run.
+/results/*_replay*/
+/report/build/
+/report/latex-project.json
+/report/*.aux
+/report/*.bbl
+/report/*.blg
+/report/*.fdb_latexmk
+/report/*.fls
+/report/*.log
+/report/*.out
+/report/*.synctex.gz
+.DS_Store
+Thumbs.db
+/presentation/build/
+/presentation/.chart-data-*/
+/presentation/.codex-finalizer/

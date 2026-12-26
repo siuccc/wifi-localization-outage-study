@@ -1,0 +1,97 @@
+{
+  "checks": [
+    {
+      "file": "fig01_official_outage.pdf",
+      "page_count": 1,
+      "vector_only": true,
+      "selectable_text": true,
+      "embedded_fonts": [
+        "INMNVN+ArialMT",
+        "INMNVN+Arial-BoldMT"
+      ],
+      "text_bounds": "pass",
+      "size_inches": [
+        6.75,
+        2.35
+      ]
+    },
+    {
+      "file": "fig02_drop_reversal.pdf",
+      "page_count": 1,
+      "vector_only": true,
+      "selectable_text": true,
+      "embedded_fonts": [
+        "INMNVN+ArialMT",
+        "INMNVN+Arial-BoldMT"
+      ],
+      "text_bounds": "pass",
+      "size_inches": [
+        3.25,
+        2.3
+      ]
+    },
+    {
+      "file": "fig03_concentrated_damage.pdf",
+      "page_count": 1,
+      "vector_only": true,
+      "selectable_text": true,
+      "embedded_fonts": [
+        "INMNVN+ArialMT",
+        "INMNVN+Arial-BoldMT"
+      ],
+      "text_bounds": "pass",
+      "size_inches": [
+        6.75,
+        2.55
+      ]
+    },
+    {
+      "file": "fig04_regularization.pdf",
+      "page_count": 1,
+      "vector_only": true,
+      "selectable_text": true,
+      "embedded_fonts": [
+        "INMNVN+ArialMT",
+        "INMNVN+Arial-BoldMT"
+      ],
+      "text_bounds": "pass",
+      "size_inches": [
+        6.75,
+        2.3
+      ]
+    },
+    {
+      "file": "fig05_augmentation.pdf",
+      "page_count": 1,
+      "vector_only": true,
+      "selectable_text": true,
+      "embedded_fonts": [
+        "INMNVN+ArialMT",
+        "INMNVN+Arial-BoldMT"
+      ],
+      "text_bounds": "pass",
+      "size_inches": [
+        6.75,
+        2.55
+      ]
+    },
+    {
+      "file": "fig06_margin_case.pdf",
+      "page_count": 1,
+      "vector_only": true,
+      "selectable_text": true,
+      "embedded_fonts": [
+        "INMNVN+ArialMT",
+        "INMNVN+Arial-BoldMT"
+      ],
+      "text_bounds": "pass",
+      "size_inches": [
+        3.25,
+        2.4
+      ]
+    }
+  ],
+  "sources_unchanged": true,
+  "official_random_mean_sd_recomputed_from_saved_runs": true,
+  "visual_review": "All 6 PNG previews inspected; labels and legends clear, no clipped text."
+}

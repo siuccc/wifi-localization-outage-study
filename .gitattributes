@@ -1,0 +1,6 @@
+# Preserve exact bytes of source files and archived results used in SHA-256 records.
+* -text
+*.pdf binary
+*.png binary
+*.npz binary
+*.zip binary

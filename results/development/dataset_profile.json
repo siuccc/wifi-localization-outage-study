@@ -1,0 +1,15 @@
+{
+  "scans": 19937,
+  "aps": 520,
+  "classes": 13,
+  "collection_locations": 933,
+  "aps_ever_detected": 465,
+  "missing_signal_fraction": 0.965394550526466,
+  "visible_ap_quantiles": {
+    "min": 0.0,
+    "q25": 13.0,
+    "median": 17.0,
+    "q75": 22.0,
+    "max": 51.0
+  }
+}

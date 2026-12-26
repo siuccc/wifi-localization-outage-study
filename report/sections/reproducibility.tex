@@ -1,0 +1,57 @@
+\section{Data, Code, and Reproducibility}
+\label{sec:repro}
+\paragraph{Dataset access.}
+The data are available from the \href{https://archive.ics.uci.edu/dataset/310/ujiindoorloc}{UCI UJIIndoorLoc dataset page} and its \href{https://archive.ics.uci.edu/static/public/310/ujiindoorloc.zip}{download archive}, under the dataset's CC BY 4.0 license~\cite{uci2014}. Use the released \texttt{trainingData.csv} and \texttt{validationData.csv} without editing records. The implementation constructs the joint label and replaces the missing sentinel as described in Section 3.
+
+\paragraph{Implementation access.}
+The implementation, pinned dependencies, saved predictions, result tables, and figure-generation scripts are available in the accompanying \href{https://github.com/siuccc/wifi-localization-outage-study}{project repository}. Its README explains the directory structure and reproduction commands. This report directory contains the files needed for LaTeX compilation; experiment code resides at the repository root.
+
+\texttt{wifi\_experiment.py} implements preprocessing, models, masks, metrics, and explanatory diagnostics. \texttt{run\_experiments.py} runs development selection and frozen official evaluation. \texttt{plot\_results.py} and \texttt{prepare\_presentation.py} create experiment and presentation outputs. The additional \texttt{prepare\_report\_figures.py} produces the six English vector figures directly from saved results, without refitting a classifier.
+
+\paragraph{Environment and execution.}
+The recorded experiments used Python 3.11.9, NumPy 2.3.3, pandas 3.0.2, SciPy 1.17.1, scikit-learn 1.8.0, joblib 1.5.3, threadpoolctl 3.6.0, and Matplotlib 3.10.9. RF used eight workers and BLAS used two threads. Development took 292.25 s and E6 took 7.47 s in the recorded local runs. These are operational timings, not a hardware-normalized benchmark; the provenance does not record a CPU model.
+
+From the project root, install \texttt{requirements.txt}, run the unit checks, and use new output directories:
+{\footnotesize
+\begin{verbatim}
+python -m unittest discover -s tests -v
+python run_experiments.py dev \
+  --output results/development_replay
+python run_experiments.py final \
+  --selection \
+  results/development/selection.json \
+  --test-data data/validationData.csv \
+  --output results/final_replay
+\end{verbatim}
+}
+These are shell-style line continuations; run each command on one line in PowerShell. The final command reproduces the saved selection; to evaluate a new development replay, explicitly supply its selection file. In restricted environments, \texttt{--jobs 1} avoids parallel worker restrictions.
+
+\paragraph{Recorded evidence and checks.}
+The experiment folders retain configuration and data hashes, per-fold assignments, exact AP lists, per-run metrics, class confusion counts, and compressed per-scan predictions. Table~\ref{tab:artifacts} identifies the principal evidence. Report figures include separate plotted-data CSV files and a source-hash manifest. No experiments were rerun to select a more favorable report result.
+
+As a report audit, all 6,400 development and 256 official model--condition rows were recomputed from the prediction archives. Accuracy, macro-F1, new errors, recovered errors, and affected counts agreed to floating-point precision (maximum difference $1.11\times10^{-16}$). This checks consistency of stored predictions and summaries; it is not independent evidence of generalization.
+
+\begin{table}[h]
+\centering\footnotesize
+\caption{Evidence retained in the project. D and F denote the development and final result directories.}
+\label{tab:artifacts}
+\begin{tabular}{@{}p{0.53\linewidth}p{0.39\linewidth}@{}}
+\toprule
+Artifact & Purpose\\
+\midrule
+D: \texttt{selection.json} & Frozen parameters and masking choice\\
+D/F: \texttt{provenance.json} & Data, source, environment, and seed records\\
+D: \texttt{fold\_checks.csv} & Location-group separation\\
+D/F: \texttt{outage\_masks.csv} & Exact failed AP sets\\
+D/F: \texttt{outage\_runs.csv} & Individual model/condition metrics\\
+D/F: \texttt{predictions\_fold\_*.npz} & Paired per-scan predictions\\
+D: \texttt{case\_contributions.csv} & LR margin changes\\
+D: \texttt{matched\_deletions.csv} & Count-matched control\\
+D: \texttt{augmentation\_cv.csv} & Objective and feasibility checks\\
+F: \texttt{rf\_seed\_summary.csv} & Official seed sensitivity\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Integrity and template.}
+SHA-256 identifiers for the two input files are provided in the manifests. The model implementation and final runner match the E6 source hashes. Development and E6 runner hashes differ because of documented diagnostic/postprocessing revisions. Public metadata replaces local dataset paths with repository-relative paths; the publication manifest records the original and normalized selection-file hashes. Parameters, CSV metrics, and prediction archives are unchanged. The report uses the \href{https://github.com/cvpr-org/author-kit/releases/tag/CVPR2027-v1}{official CVPR2027-v1 author kit}, retaining its style and bibliography style. This is a DS4023 course report formatted with that template.

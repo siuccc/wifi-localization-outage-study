@@ -1,0 +1,400 @@
+{
+  "backend": "Python / matplotlib",
+  "script": "prepare_report_figures.py",
+  "data_policy": "Read saved results only; no training, selection, or new test evaluation.",
+  "figures": [
+    {
+      "stem": "fig01_official_outage",
+      "size_inches": [
+        6.75,
+        2.35
+      ],
+      "archetype": "quantitative grid",
+      "conclusion": "Common-AP outages are more damaging than equally sized random outages; RF retains higher absolute official-test accuracy.",
+      "caption": "Official held-out building-floor accuracy under random (a) and most-common (b) AP failures. The zero-failure point is clean evaluation. Random failures average 20 shared AP sets; error bars are one sample standard deviation across AP sets after averaging RF predictions' accuracy across three model seeds. RF curves are means over seeds 42, 43, and 44; LR is deterministic. Common-AP curves show descriptive point estimates without error bars. All conditions use the same 1,111 official test scans.",
+      "source_mappings": [
+        {
+          "file": "results/final/outage_summary.csv",
+          "filter": "p == 0; clean and each outage type",
+          "columns": [
+            "model",
+            "fault",
+            "k",
+            "n",
+            "accuracy",
+            "fault_group_sd_pp"
+          ],
+          "transform": "accuracy × 100; fault_group_sd_pp is already in percentage points"
+        }
+      ],
+      "uncertainty": "Random panels only: ±1 SD over 20 outage sets after RF seed averaging. No intervals across test samples; RF seed variability is not represented by these bars.",
+      "source_table": "fig01_official_outage_data.csv",
+      "exports": [
+        "fig01_official_outage.pdf",
+        "fig01_official_outage.png"
+      ],
+      "statistics": "Descriptive summaries; no significance test or confidence interval."
+    },
+    {
+      "stem": "fig02_drop_reversal",
+      "size_inches": [
+        3.25,
+        2.3
+      ],
+      "archetype": "quantitative grid",
+      "conclusion": "The smaller common-20 accuracy drop changes from RF on development folds to LR on the official test, while the random-20 ordering persists.",
+      "caption": "Accuracy drops relative to each model's clean baseline at k=20. Development estimates aggregate five held-out location folds (19,937 scans); official estimates use 1,111 test scans. RF has the smaller common-20 drop during development (6.60 versus 8.75 pp), whereas LR has the smaller drop on the official set (6.03 versus 6.45 pp). This reversal concerns the drop, not absolute accuracy; RF remains more accurate on the official set. Bars are descriptive point estimates and do not show uncertainty.",
+      "source_mappings": [
+        {
+          "file": "results/final/e6_vs_development.csv",
+          "filter": "k == 20",
+          "columns": [
+            "model",
+            "fault",
+            "k",
+            "accuracy_drop_pp_dev",
+            "accuracy_drop_pp_test",
+            "n_dev",
+            "n_test"
+          ],
+          "transform": "None; drop columns already use percentage points."
+        }
+      ],
+      "uncertainty": "None drawn. Development fold variation, random-outage variation, and official RF seed variation are distinct and are not pooled.",
+      "source_table": "fig02_drop_reversal_data.csv",
+      "exports": [
+        "fig02_drop_reversal.pdf",
+        "fig02_drop_reversal.png"
+      ],
+      "statistics": "Descriptive summaries; no significance test or confidence interval."
+    },
+    {
+      "stem": "fig03_concentrated_damage",
+      "size_inches": [
+        6.75,
+        2.55
+      ],
+      "archetype": "quantitative grid",
+      "conclusion": "Official common-20 damage is concentrated in scans losing many observed signals and in building-2 classes.",
+      "caption": "Where common-20 failures cause damage on the official test. (a) Accuracy drop within groups defined by the number of observed signals removed; counts denote distinct test scans. Saved exact-count summaries are combined using scan-count weights. Zero-loss scans are unchanged. (b) Clean-to-outage recall drop for every building-floor class; shading identifies building 2. RF metrics average three model seeds. These are descriptive conditional summaries, without confidence intervals; dose groups differ in class composition and do not establish a causal dose response.",
+      "source_mappings": [
+        {
+          "file": "results/final/loss_dose.csv",
+          "filter": "p == 0",
+          "columns": [
+            "model",
+            "lost_ap_count",
+            "n",
+            "clean_accuracy",
+            "outage_accuracy"
+          ],
+          "transform": "Bin removed counts into 0, 1–2, 3–5, 6–9, 10+; compute n-weighted clean/outage accuracy, then 100×(clean−outage)."
+        },
+        {
+          "file": "results/final/class_recall.csv",
+          "filter": "p == 0; clean vs common20",
+          "columns": [
+            "model",
+            "condition",
+            "label",
+            "support",
+            "recall"
+          ],
+          "transform": "Within each model/class, 100×(clean recall−common20 recall). All 13 classes are displayed."
+        }
+      ],
+      "uncertainty": "No intervals. RF is a mean across three seeds; sample counts label dose bins. Conditional groups are not independent experimental manipulations.",
+      "source_table": "fig03_concentrated_damage_data.csv",
+      "exports": [
+        "fig03_concentrated_damage.pdf",
+        "fig03_concentrated_damage.png"
+      ],
+      "statistics": "Descriptive summaries; no significance test or confidence interval."
+    },
+    {
+      "stem": "fig04_regularization",
+      "size_inches": [
+        6.75,
+        2.3
+      ],
+      "archetype": "quantitative grid",
+      "conclusion": "Larger LR C increases coefficient size and reduces development accuracy; the saved selection is C=0.1.",
+      "caption": "LR regularization on five development location folds. (a) Clean and outage validation accuracy, with bands showing one standard deviation across folds; the dotted curve is mean training accuracy. Random/common curves use k=20. (b) Mean coefficient L2 norm. Dashed vertical lines mark the saved selection C=0.1. Means are scan-count weighted as stored; fold SDs describe variation across the five folds, not uncertainty on the official test. Lower C corresponds to stronger regularization.",
+      "source_mappings": [
+        {
+          "file": "results/development/regularization_curve.csv",
+          "filter": "all rows; coefficient/training curves use fault == clean to avoid duplicate entries",
+          "columns": [
+            "C",
+            "fault",
+            "accuracy",
+            "fold_sd_pp",
+            "train_accuracy",
+            "coefficient_l2"
+          ],
+          "transform": "Accuracy columns ×100; coefficient_l2 and fold_sd_pp unchanged."
+        }
+      ],
+      "uncertainty": "Accuracy bands only: ±1 SD across five location folds, as saved in fold_sd_pp. Coefficient norm and training accuracy show saved weighted means without spread.",
+      "source_table": "fig04_regularization_data.csv",
+      "exports": [
+        "fig04_regularization.pdf",
+        "fig04_regularization.png"
+      ],
+      "statistics": "Descriptive summaries; no significance test or confidence interval."
+    },
+    {
+      "stem": "fig05_augmentation",
+      "size_inches": [
+        6.75,
+        2.55
+      ],
+      "archetype": "quantitative grid",
+      "conclusion": "Mask augmentation can improve common-20 accuracy, particularly for RF, but the saved overall selection remains p=0 for both models.",
+      "caption": "Development accuracy changes from training-time masking, relative to p=0 within each evaluation scenario. R and C denote random and most-common failures, respectively; numbers denote failed AP counts. The reference row is exactly zero. Cells show saved scan-weighted means across five location folds, with augmented models averaged across three mask seeds and random scenarios averaged across 20 outage sets. RF improves under common-20 masking, but the saved average over all six outage conditions decreases for every nonzero p; the clean-accuracy-constrained selection therefore retains p=0 for both models. No uncertainty is encoded in this heatmap.",
+      "source_mappings": [
+        {
+          "file": "results/development/outage_summary_all.csv",
+          "filter": "all models and p; seven clean/outage conditions",
+          "columns": [
+            "model",
+            "p",
+            "fault",
+            "k",
+            "accuracy"
+          ],
+          "transform": "Within model/fault/k, gain_pp=100×(accuracy at p−accuracy at p=0)."
+        },
+        {
+          "file": "results/development/augmentation_cv.csv",
+          "filter": "selected == True",
+          "columns": [
+            "model",
+            "p",
+            "selected",
+            "fault_gain_pp",
+            "clean_cost_pp"
+          ],
+          "transform": "Saved p selection is checked; no new selection is performed."
+        }
+      ],
+      "uncertainty": "No intervals; heatmap displays descriptive mean gains only. Separate fold, training-mask, and random-outage variation is not pooled.",
+      "source_table": "fig05_augmentation_data.csv",
+      "exports": [
+        "fig05_augmentation.pdf",
+        "fig05_augmentation.png"
+      ],
+      "statistics": "Descriptive summaries; no significance test or confidence interval."
+    },
+    {
+      "stem": "fig06_margin_case",
+      "size_inches": [
+        3.25,
+        2.4
+      ],
+      "archetype": "quantitative grid",
+      "conclusion": "Four erased observed signals jointly turn one LR true-versus-rival margin negative; individual erasures have mixed signs.",
+      "caption": "Exact additive LR margin decomposition for a saved development error case (fold 1, training-data row 736; selected C=0.1). Under the common-5 outage, four observed AP signals are removed. The clean logit margin between true class 2:3 and predicted rival 2:4 is +0.056; the four saved contributions sum to −0.123, producing an outage margin of −0.066. Blue contributions increase the margin and orange contributions decrease it. Intermediate bars are an algebraic accumulation in the displayed order, not separately evaluated outages. The example illustrates a mechanism and does not estimate its prevalence.",
+      "source_mappings": [
+        {
+          "file": "results/development/case_contributions.csv",
+          "filter": "fold == 1 and row == 736 and k == 5",
+          "columns": [
+            "fold",
+            "row",
+            "k",
+            "ap",
+            "rssi_before",
+            "contribution"
+          ],
+          "transform": "Saved contribution values displayed in saved AP order; cumulative sums determine bar positions."
+        },
+        {
+          "file": "results/development/error_cases.csv",
+          "filter": "model == LR and fold == 1 and row == 736 and k == 5",
+          "columns": [
+            "true_label",
+            "rival_label",
+            "lost",
+            "margin_before",
+            "margin_after",
+            "margin_change",
+            "sum_contributions"
+          ],
+          "transform": "None. Assert margin_before + sum(contribution) == margin_after and sum(contribution) == margin_change."
+        }
+      ],
+      "uncertainty": "One deterministic saved example; no uncertainty intervals or prevalence claim.",
+      "source_table": "fig06_margin_case_data.csv",
+      "exports": [
+        "fig06_margin_case.pdf",
+        "fig06_margin_case.png"
+      ],
+      "statistics": "Descriptive summaries; no significance test or confidence interval."
+    }
+  ],
+  "sources": {
+    "results/final/outage_summary.csv": {
+      "sha256": "a2e9b64310390af07e072f83f020b069b1123b63f56e5abb782a17806ac94fc3",
+      "rows": 14,
+      "columns": [
+        "model",
+        "p",
+        "fault",
+        "k",
+        "n",
+        "accuracy",
+        "accuracy_drop_pp",
+        "affected_fraction",
+        "mean_lost",
+        "macro_f1",
+        "new_errors",
+        "recovered",
+        "fold_sd_pp",
+        "fault_group_sd_pp",
+        "affected_n",
+        "affected_clean_accuracy",
+        "affected_outage_accuracy",
+        "affected_drop_pp",
+        "training"
+      ]
+    },
+    "results/final/e6_vs_development.csv": {
+      "sha256": "f084fe77be6f26720d748abccdeaca5d1b826a3fca6ac400a8a2bfe427e9cbaa",
+      "rows": 14,
+      "columns": [
+        "model",
+        "fault",
+        "k",
+        "n_dev",
+        "accuracy_dev",
+        "accuracy_drop_pp_dev",
+        "macro_f1_dev",
+        "affected_fraction_dev",
+        "mean_lost_dev",
+        "affected_drop_pp_dev",
+        "n_test",
+        "accuracy_test",
+        "accuracy_drop_pp_test",
+        "macro_f1_test",
+        "affected_fraction_test",
+        "mean_lost_test",
+        "affected_drop_pp_test",
+        "test_minus_dev_pp"
+      ]
+    },
+    "results/final/loss_dose.csv": {
+      "sha256": "8de982b7a155f4296f6bd02534873a063f1fe36567f4f1f5c6444f9c4015e538",
+      "rows": 36,
+      "columns": [
+        "fold",
+        "model",
+        "p",
+        "lost_ap_count",
+        "n",
+        "clean_accuracy",
+        "outage_accuracy"
+      ]
+    },
+    "results/final/class_recall.csv": {
+      "sha256": "12e86436f0c9f26e4148a690d8f39ad285cb63d17932b297d541f197a4836849",
+      "rows": 52,
+      "columns": [
+        "model",
+        "p",
+        "condition",
+        "label",
+        "support",
+        "recall"
+      ]
+    },
+    "results/development/regularization_curve.csv": {
+      "sha256": "c94f96950e022d5d8b7bb8b5730817a4a1c079a1ec6ae0b2b847140bc6e0999d",
+      "rows": 15,
+      "columns": [
+        "C",
+        "fault",
+        "train_accuracy",
+        "train_log_loss",
+        "validation_log_loss",
+        "coefficient_l2",
+        "accuracy",
+        "fold_sd_pp",
+        "max_iterations_used"
+      ]
+    },
+    "results/development/outage_summary_all.csv": {
+      "sha256": "ca415ba800c16582d2c59963be78055b25134c04ac68159f2aeda77dbf59df0a",
+      "rows": 56,
+      "columns": [
+        "model",
+        "p",
+        "fault",
+        "k",
+        "n",
+        "accuracy",
+        "accuracy_drop_pp",
+        "affected_fraction",
+        "mean_lost",
+        "macro_f1",
+        "new_errors",
+        "recovered",
+        "fold_sd_pp",
+        "fault_group_sd_pp",
+        "affected_n",
+        "affected_clean_accuracy",
+        "affected_outage_accuracy",
+        "affected_drop_pp"
+      ]
+    },
+    "results/development/augmentation_cv.csv": {
+      "sha256": "220428297aedd3945bd5bf0a62d8d88492ede220dfb93294994c170852f0e16f",
+      "rows": 8,
+      "columns": [
+        "model",
+        "p",
+        "clean_accuracy",
+        "fault_accuracy",
+        "clean_cost_pp",
+        "fault_gain_pp",
+        "eligible",
+        "selected"
+      ]
+    },
+    "results/development/case_contributions.csv": {
+      "sha256": "60d8ccf00e08d502368b38ff4455b73e7d04b0bbdd6216afe46fcf337a2ae16c",
+      "rows": 75,
+      "columns": [
+        "fold",
+        "row",
+        "k",
+        "ap",
+        "rssi_before",
+        "contribution"
+      ]
+    },
+    "results/development/error_cases.csv": {
+      "sha256": "ea3365d1b7b4b5902ac7114eeab4a1e6ba4abc8a7751d3bba206c67ce3b27e5b",
+      "rows": 2445,
+      "columns": [
+        "model",
+        "fold",
+        "row",
+        "true_label",
+        "rival_label",
+        "k",
+        "lost",
+        "margin_before",
+        "margin_after",
+        "margin_change",
+        "sum_contributions",
+        "probability_before",
+        "probability_after",
+        "changed_leaves",
+        "tree_count",
+        "trees_true_score_down",
+        "trees_rival_score_up"
+      ]
+    }
+  }
+}

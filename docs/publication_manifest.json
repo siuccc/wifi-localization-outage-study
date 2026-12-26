@@ -1,0 +1,27 @@
+{
+  "source_project": "ML-wifi-localization-main",
+  "publication_date": "2026-11-15",
+  "changes": [
+    {
+      "path": "results/development/provenance.json",
+      "original_sha256": "62f25721b6e8b925f211605b5654e8ca44778639895c528263de8ab0f8172b74",
+      "public_sha256": "dc4693da9c8704ba63bb16f4123acc4283059c73e2eaed87006cab54dccd052a",
+      "transformation": "Absolute local dataset paths replaced with repository-relative paths; no parameters or metrics changed."
+    },
+    {
+      "path": "results/development/selection.json",
+      "original_sha256": "b0af950108489d9d4e6f7ee472208fa6a825380373bc81a5d89f5a6e0fa8fd4b",
+      "public_sha256": "4051b198d82b5a6ca1b6ce571e7c0bd6b491c75f46997a29aaed8d105fb276bf",
+      "transformation": "Absolute local dataset paths replaced with repository-relative paths; no parameters or metrics changed."
+    },
+    {
+      "path": "results/final/provenance.json",
+      "original_sha256": "792db51adc8421e98708859959ac2a999d32e73f442faa6bb6c848d172e55b1e",
+      "public_sha256": "6b0745ef6b04ded03473421ad6d0937fedfda0d40535ed17feeb0b3289b6d54a",
+      "transformation": "Absolute local dataset paths replaced with repository-relative paths; no parameters or metrics changed."
+    }
+  ],
+  "note": "Public JSON metadata normalizes local paths. Historical run hashes remain unchanged; result CSV and prediction NPZ files are copied byte-for-byte.",
+  "original_development_selection_sha256": "b0af950108489d9d4e6f7ee472208fa6a825380373bc81a5d89f5a6e0fa8fd4b",
+  "public_development_selection_sha256": "4051b198d82b5a6ca1b6ce571e7c0bd6b491c75f46997a29aaed8d105fb276bf"
+}

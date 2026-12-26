@@ -1,0 +1,9 @@
+fault,model,stage,accuracy_drop_pp
+random,LR,Development,1.2752670913377138
+random,LR,Official,1.287128712871287
+random,RF,Development,0.3152430154988213
+random,RF,Official,0.8100810081008101
+common,LR,Development,8.752570597381753
+common,LR,Official,6.030603060306031
+common,RF,Development,6.600792496363545
+common,RF,Official,6.450645064506451
